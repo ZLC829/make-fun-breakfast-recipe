@@ -3,11 +3,16 @@
 Entry for make.fun's "Fridge Raid Breakfast: The $5 Student Recipe
 Contest" (u-kiencx-fridge-raid-breakfast-the-5-student-recipe-9c4014d6).
 
-Standard library only. The output is a fixed string: fully deterministic,
-identical bytes on every run. No timestamps, no randomness, no network.
+Standard library only. The output is one fixed string, so every run
+writes byte-identical output. No network, no timestamps, no randomness.
+
+Contract: writes RECIPE unchanged to $MAKEFUN_OUTPUT_DIR/entry.txt
+(default /output/entry.txt). RECIPE is the entry text itself — edit it
+only if the recipe itself changes, never to add timestamps or variation.
 """
 
 import os
+from pathlib import Path
 
 RECIPE = """Skillet Egg-Veg Power Bowl
 Ingredients (1 serving): 2 large eggs; 80g frozen mixed vegetables; 100g plain Greek yogurt; 1 slice whole-wheat bread; 1 tsp oil; salt, pepper, chili flakes to taste.
@@ -20,11 +25,10 @@ About 27g protein per serving. Ready in ~10 minutes from a basic student fridge.
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(RECIPE)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "entry.txt"
+    path.write_text(RECIPE, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
